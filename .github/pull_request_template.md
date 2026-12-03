@@ -32,4 +32,4 @@
 
 ---
 
-_Recordatorio: ramas del repo documental `docs/*`, `feat/*`, `fix/*` o `chore/*` hacia `develop` (ver [git-conventions](../docs/00-documentation-governance/git-conventions.md))._
+_Recordatorio: crea la rama de trabajo desde `develop` y dirige el PR a `develop`. No abras PR hacia `qa`, `staging` o `main`. Ramas documentales: `docs/*`, `feat/*`, `fix/*` o `chore/*` (ver [git-conventions](../docs/00-documentation-governance/git-conventions.md))._

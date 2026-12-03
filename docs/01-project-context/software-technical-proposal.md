@@ -198,7 +198,7 @@ Detalle en [informe de diseño](../05-architecture/software-design-report.md) se
 ## 6. Metodología de desarrollo
 
 - **Metodología ágil (SCRUM adaptado)**, según [adopted-methodology.md](../00-documentation-governance/adopted-methodology.md): historias de usuario, iteraciones (sprints) y reuniones de planificación/revisión documentadas en actas.
-- **Flujo de ramas**: `hu-<repo>-###-dev → develop`, `hu-<repo>-###-qa → qa`, `hu-<repo>-###-main → main`; propagación de cambios entre entornos por copia/cherry-pick, sin merges directos entre `develop`/`qa`/`main`.
+- **Flujo de integración**: las ramas de trabajo parten de `develop` y todo PR apunta a `develop`. Tras el merge, la versión aprobada se promueve por `develop → qa → main` siguiendo el proceso de release; no se abren PR hacia `qa`, `staging` o `main`.
 - **CI/CD**: pipeline de integración continua y despliegue por entorno ([ci-cd-strategy.md](../10-devops/ci-cd-strategy.md)).
 - **Calidad**: estrategia de pruebas por nivel ([test-strategy.md](../11-quality-assurance/test-strategy.md)) y verificación de documentación en cada PR.
 - **Convenciones**: Conventional Commits y kebab-case en documentación.

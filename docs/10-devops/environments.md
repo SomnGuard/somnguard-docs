@@ -21,7 +21,7 @@ Los ambientes del sistema SomnGuard, cómo se configuran y qué reglas rigen en 
 
 ## Los tres ambientes
 
-Cada ambiente es también una **rama protegida**: no se trabaja directamente sobre ella, recibe cambios por Pull Request y representa una etapa de madurez creciente.
+Los ambientes representan etapas de madurez creciente. El PR de integración siempre apunta a `develop`; `qa`, `staging` (si existe) y `main` no reciben PRs. Los cambios llegan a QA y producción mediante el proceso de promoción posterior a la integración.
 
 | Ambiente | Rama | Propósito | Base de datos | Migraciones |
 |----------|------|-----------|---------------|-------------|
@@ -29,7 +29,7 @@ Cada ambiente es también una **rama protegida**: no se trabaja directamente sob
 | **qa** | `qa` | Validación funcional y técnica (previa al release) | BD de QA | **Forward-only** |
 | **main** | `main` | Producción / documentación estable | BD de producción | **Forward-only** |
 
-Promoción: **`develop → qa → main`**. El detalle del flujo de ramas (`hu-<repo>-###-<ambiente>`) está en [git-conventions.md](../00-documentation-governance/git-conventions.md) y [ci-cd-strategy.md](./ci-cd-strategy.md).
+Promoción: **`develop → qa → main`**. Los PRs se dirigen únicamente a `develop`; la actualización de QA y producción sigue el proceso de release aprobado. El mecanismo técnico debe coincidir con la configuración real y se documenta en [git-conventions.md](../00-documentation-governance/git-conventions.md) y [ci-cd-strategy.md](./ci-cd-strategy.md).
 
 > **Estado real:** hoy los ambientes materializan la **documentación** (somnguard-docs) y el **código fuente del backend** (somnguard-api). El despliegue de la aplicación por ambiente es parte del estado objetivo (ver `05-architecture/architecture-document.md` §13).
 
@@ -72,6 +72,6 @@ Reglas:
 ## Referencias
 
 - [local-setup.md](./local-setup.md) — comandos por ambiente
-- [ci-cd-strategy.md](./ci-cd-strategy.md) — validación y promoción automatizadas
-- [git-conventions.md](../00-documentation-governance/git-conventions.md) — ramas protegidas y flujo de promoción
+- [ci-cd-strategy.md](./ci-cd-strategy.md) — validación y promoción por ambiente
+- [git-conventions.md](../00-documentation-governance/git-conventions.md) — ramas protegidas y flujo de PR hacia `develop`
 - [architecture-document.md](../05-architecture/architecture-document.md#13-despliegue) — topología de despliegue por ambiente

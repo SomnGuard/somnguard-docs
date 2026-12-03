@@ -25,57 +25,47 @@ Estrategia de integración y despliegue continuo del proyecto, alineada con la m
 - **Maven** para build y ejecución de pruebas del backend (Java 21 / Spring Boot 4.1.1).
 - Gestión de secretos mediante GitHub Secrets (nunca credenciales en el repositorio).
 
-## Flujo de ramas
+## Flujo de integración y promoción
 
-Cada historia se despliega por ambiente con su propia rama `hu-<repo>-###-<ambiente>`. Los cambios se propagan entre ambientes copiándolos o con `cherry-pick` (nunca por merge directo entre `develop`, `qa` y `main`):
+Todas las ramas de trabajo parten de `develop` y sus Pull Requests apuntan a `develop`. No se abren PR hacia `qa`, `staging` ni `main`. Tras la revisión, los checks y el merge a `develop`, los ambientes se recorren en este orden: `develop → qa → main`. La validación de QA y la aprobación de producción son gates del proceso de promoción posterior al merge.
 
-```
-hu-<repo>-###-dev → develop (PR + review)
-     ↓  (copiar cambios / cherry-pick)
-hu-<repo>-###-qa → qa (pruebas manuales/automatizadas)
-     ↓  (copiar cambios / cherry-pick)
-hu-<repo>-###-main → main (producción controlada)
-```
-
-- `develop`, `qa` y `main` no se trabajan directamente: solo reciben PRs desde las ramas `hu-<repo>-###-<ambiente>`.
-- Los PRs hacia `qa` y `main` deben incluir los mismos cambios ya validados en el ambiente anterior.
+El mecanismo de promoción (despliegue del mismo artefacto, tags o actualización de referencias) debe corresponder a la configuración real del repositorio. Esta estrategia no presupone cherry-pick ni una rama distinta por ambiente; donde no exista automatización comprobada, el release debe registrar el commit y las verificaciones realizadas en cada ambiente.
 
 ## Pipeline propuesto
 
-### Job 1: Build (cada push a ramas `hu-*` y `develop`)
+La siguiente lista es el pipeline objetivo; no afirma que todos los jobs estén configurados en este repositorio documental.
 
-- Checkout del repositorio.
-- Setup de Java 21 (Temurin).
-- `mvn verify` (compila, corre pruebas unitarias e integración).
-- Publicación de reportes de pruebas.
+### Job 1: Build y tests
 
-### Job 2: Calidad (cada push a `develop`)
+- Ejecutar en pushes a ramas de trabajo y en PRs dirigidos a `develop`.
+- Checkout, setup de Java 21 (Temurin), `mvn verify` y publicación de reportes.
 
+### Job 2: Calidad
+
+- Ejecutar en la validación del PR a `develop`.
 - Linters y análisis estático (Spotless/Checkstyle; SonarQube o equivalente propuesto).
-- Reporte de cobertura (JaCoCo).
-- Verificación de dependencias contra vulnerabilidades conocidas (OWASP Dependency-Check propuesto).
+- Reporte de cobertura (JaCoCo) y verificación de dependencias contra vulnerabilidades conocidas (OWASP Dependency-Check propuesto).
 
-### Job 3: Despliegue a `qa` (merge a rama `qa`)
+### Job 3: Promoción a QA
 
-- Build de artefactos.
-- Despliegue del backend a entorno `qa`.
-- Ejecución de pruebas E2E (Playwright web) cuando estén disponibles.
+- Disparar después de aprobar una promoción de una versión integrada en `develop`.
+- Desplegar al ambiente `qa` y ejecutar pruebas E2E cuando estén disponibles.
+- Registrar el commit/artefacto evaluado y el resultado.
 
-### Job 4: Publicación a main (PR de `hu-<repo>-###-main` hacia `main`)
+### Job 4: Release a producción
 
-- Los cambios validados en `qa` se copian a la rama `hu-<repo>-###-main` (copiar cambios o `cherry-pick`).
-- PR de `hu-<repo>-###-main` hacia `main` con checks en verde y aprobación explícita del Líder Técnico.
-- Empaquetado de artefactos (`somnguard-v{MAJOR}.{MINOR}.{PATCH}.zip`).
-- Publicación del release con changelog desde commits (Conventional Commits).
-- Despliegue a producción controlado.
+- Requerir validación satisfactoria en QA y aprobación explícita del responsable del release.
+- Promover el artefacto/revisión aprobada a `main` mediante el mecanismo configurado; no abrir un PR a `main`.
+- Empaquetar artefactos, publicar el release y desplegar de forma controlada.
 
 ## Reglas de protección
 
-| Rama | Regla |
-|------|-------|
-| `develop` | PR con revisión (1 aprobación) y checks del pipeline en verde |
-| `qa` | PR desde `hu-<repo>-###-qa` con validación de tester/QA |
-| `main` | PR desde `hu-<repo>-###-main`, checks en verde y aprobación explícita del Líder Técnico |
+| Rama/ambiente | Gate |
+|---------------|------|
+| `develop` | PR con revisión y checks requeridos en verde; sin push directo de trabajo. |
+| `qa` | Validación de QA durante la promoción desde `develop`; no recibe PRs. |
+| `staging` | Validación si este ambiente está configurado; no recibe PRs. |
+| `main` | Aprobación de release y promoción posterior a QA; no recibe PRs ni push directo de trabajo. |
 
 ## Releases
 

@@ -69,7 +69,7 @@ El proyecto SomnGuard adopta **Scrum** como metodología ágil de trabajo. El en
 
 - **Product Backlog:** lista de todas las HUs y requisitos pendientes, priorizada por el Líder Técnico.
 - **Sprint Backlog:** HUs seleccionadas para el sprint actual, con subtareas asignadas.
-- **Incremento:** código funcional entregable al final del sprint (en rama `develop` o `qa`).
+- **Incremento:** código funcional entregable al final del sprint, integrado a `develop` mediante PR revisado. La validación y promoción a `qa`/`main` se realizan después como proceso de release.
 - **Actas de Sprint:** resumen de acuerdos, compromisos y decisiones de cada sprint planning y review.
 
 ## 6. Historias de usuario y criterios de aceptación
@@ -112,8 +112,9 @@ Cada HU puede desglosarse en subtareas para facilitar el seguimiento:
 Una historia se considera **completada** cuando cumple todos los siguientes criterios:
 
 - Subtareas/criterios de aceptación cerrados
-- Pull Request creada y revisada por Líder Técnico
-- Cambios integrados a rama `develop` o rama destino
+- Pull Request dirigida a `develop`, revisada y aprobada conforme a las reglas del repositorio
+- Cambios integrados a `develop`
+- Validación y promoción a `qa`/`main` registradas por el proceso de release, cuando apliquen
 - Documentación mínima actualizada
 - Verificación básica en entorno local
 
@@ -138,21 +139,20 @@ La estrategia de pruebas por nivel y sus criterios están definidos en [`../11-q
   - Tests (cuando estén disponibles)
   - Linters y análisis estático de código
 
-### Flujo de despliegue
+### Flujo de integración y promoción
 
-```
-hu-<repo>-###-dev → develop (PR + review)
-     ↓  (copiar cambios / cherry-pick)
-hu-<repo>-###-qa → qa (pruebas manuales/automáticas)
-     ↓  (copiar cambios / cherry-pick)
-hu-<repo>-###-main → main (producción controlada)
+```text
+rama de trabajo (creada desde develop) → PR revisado → develop
+                                                   ↓
+                                      promoción aprobada a QA
+                                                   ↓
+                                      promoción aprobada a main
 ```
 
-- Cada ambiente tiene su rama de historia (`hu-<repo>-###-dev`, `hu-<repo>-###-qa`, `hu-<repo>-###-main`).
-- Los cambios se propagan al siguiente ambiente copiándolos o con `cherry-pick`; nunca se fusionan `develop`, `qa` y `main` entre sí.
-- Merge a `develop`: aprobación de 1 revisor
-- Merge a `qa`: validación de tester/QA
-- Merge a `main`: aprobación explícita del Líder Técnico
+- Todo PR apunta a `develop`; no se abren PR hacia `qa`, `staging` ni `main`.
+- Las ramas de trabajo parten de `develop` y los cambios se integran allí después de completar los checks y revisiones.
+- La validación de QA y la autorización de producción son gates del proceso de promoción posterior al merge; no cambian el destino del PR.
+- El mecanismo técnico de promoción debe ser el aprobado y configurado en el repositorio. Esta metodología no presupone cherry-pick ni ramas por ambiente.
 
 ### Releases
 

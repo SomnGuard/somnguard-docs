@@ -1,3 +1,22 @@
+<div style="display:flex; align-items:center; justify-content:space-between;">
+
+<div>
+<img src="../../assets/icons/logo-somnguard.png" width="140"/>
+</div>
+
+<div align="right">
+
+# SOMNGUARD
+
+## Reconciliación documental S11
+
+**Estado:** En progreso
+**Fecha:** 2026-12-02
+
+</div>
+
+</div>
+
 # Reconciliación documental S11 — SomnGuard
 
 **Fecha del cotejo:** 1 de diciembre de 2026

@@ -85,5 +85,6 @@ docs/
 
 - [Auditoría APA 7 y referencias del artículo](docs/16-scientific-publications/somnguard-edge-cloud/es/apa7-s8-audit-2026-12-01.md)
 - [Reconciliación documental con la versión construida](docs/11-quality-assurance/s11-documentation-reconciliation-2026-12-01.md)
+- [Auditoría general del repositorio](docs/00-documentation-governance/repository-audit-2026-12-02.md)
 
-**Declaración de uso de IA:** OpenAI Codex asistió en la auditoría S8/S11 del 1/12/2026 y en la redacción de los dos informes enlazados. Esto no atribuye a IA documentos previos ni el trabajo de otros colaboradores.
+**Declaración de uso de IA:** OpenAI Codex asistió en la auditoría S8/S11 del 1/12/2026 y en la auditoría de consistencia del repositorio del 2/12/2026, así como en la redacción de los informes enlazados. Esto no atribuye a IA documentos previos ni el trabajo de otros colaboradores.

@@ -34,7 +34,9 @@
 
 - [ ] Todas las HUs comprometidas están en estado `Hecho`
 - [ ] Sin PRs pendientes de merge para este release
-- [ ] Rama `hu-<repo>-###-main` creada y estable (por release)
+- [ ] PR de trabajo revisado y fusionado en `develop`
+- [ ] Promoción de la versión integrada a QA validada
+- [ ] Release aprobado y promovido a producción por el proceso configurado (sin PR a `qa`, `staging` o `main`)
 - [ ] Code review completado en todos los cambios
 
 ## Gate de calidad (QA)

@@ -96,7 +96,7 @@ docker compose --env-file .env.develop down -v       # reinicio limpio
 - **Cada changeset** Liquibase declara `id` + `author` únicos y su `rollback` espejo en `05_rollbacks/`.
 - **Seeds idempotentes** (`INSERT ... ON CONFLICT DO NOTHING`); separar catálogos de datos de prueba con `context`/`labels`.
 - **Secretos fuera de git:** los `.env.*` no versionan contraseñas reales; usar `.env.example` ([security-policy.md](../00-documentation-governance/security-policy.md)).
-- **Git y ramas:** promoción `develop → qa → main`; commits con Conventional Commits ([git-conventions.md](../00-documentation-governance/git-conventions.md)).
+- **Git y ramas:** crear ramas de trabajo desde `develop` y dirigir todos los PR a `develop`; promover el release a QA y luego a producción por el proceso aprobado ([git-conventions.md](../00-documentation-governance/git-conventions.md)). Usar Conventional Commits.
 
 ## 6. Gobernanza y decisiones
 
