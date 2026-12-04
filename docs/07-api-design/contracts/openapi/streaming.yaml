@@ -8,7 +8,7 @@ servers:
 paths:
   /devices/{id}/stream/start:
     post:
-      summary: Iniciar sesión en vivo
+      summary: Start a live session
       security:
         - bearerAuth: []
       parameters:
@@ -54,7 +54,7 @@ paths:
           description: Device OFFLINE/Suspendido o sesión activa
   /devices/{id}/stream/stop:
     post:
-      summary: Cerrar sesión en vivo (idempotente)
+      summary: End a live session (idempotent)
       security:
         - bearerAuth: []
       parameters:
