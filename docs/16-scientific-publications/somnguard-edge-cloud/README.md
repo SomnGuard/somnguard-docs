@@ -20,7 +20,11 @@ misma evidencia, referencias y alcance técnico.
 
 ## Fuente de edición
 
-La fuente LaTeX y los scripts de compilación se mantienen en el proyecto
-`articulo-aplicada`. Esta sección contiene las versiones documentales y los
-PDF de entrega.
+La fuente editable del artículo SomnGuard edge-cloud no está incluida en este
+repositorio. El nombre histórico `articulo-aplicada` no permite identificarla:
+el proyecto público homónimo localizado bajo la cuenta `reivyng` trata otro
+artículo y no pertenece a la organización SomnGuard. Consulta la
+[búsqueda de fuente de la auditoría APA 7](./es/apa7-s8-audit-2026-12-01.md#búsqueda-de-fuente-editable-2026-12-04).
+Los autores deben confirmar dónde se mantiene el `.tex`/`.bib` correcto antes
+de regenerar los PDF.
 

@@ -11,7 +11,7 @@
 ## Auditoría general del repositorio
 
 **Estado:** En progreso
-**Fecha:** 2026-12-02
+**Fecha:** 2026-12-04
 
 </div>
 
@@ -34,12 +34,12 @@ La comprobación fue estática. No se ejecutaron suites de software ni se hicier
 
 ## Pendientes que requieren fuente o validación externa
 
-- El mecanismo técnico que actualiza las referencias/artefactos de `qa` y `main` no queda determinado por el contenido de este repositorio. Confirmar la configuración real de cada repositorio antes de convertir la propuesta de CI/CD en un procedimiento ejecutable.
+- Los workflows de API/DB para producción y los filtros CI de los seis repositorios runtime ya se documentaron en la ampliación del 4/12. Aún deben confirmarse las variables/protecciones privadas y el mecanismo aprobado de promoción; los archivos revisados no automatizan la secuencia completa.
 - El manual de usuario conserva marcadores de capturas pendientes; solo se pueden cerrar con capturas actuales de una sesión autorizada y datos de prueba.
-- La auditoría APA 7 identifica correcciones candidatas, pero falta el proyecto editable `articulo-aplicada` (`.tex`/`.bib`). Por ello no se alteraron los PDF de publicación ni se atribuyó a los autores una declaración histórica de uso de IA.
+- La auditoría APA 7 identifica correcciones candidatas, pero falta la fuente editable correcta (`.tex`/`.bib`) del artículo SomnGuard. El proyecto externo con nombre parecido es otro artículo. Por ello no se alteraron los PDF ni se atribuyó a los autores una declaración histórica de uso de IA.
 - Varios documentos heredados, índices y guías auxiliares no siguen el encabezado de estado/fecha de `documentation-rules.md`. Se dejaron intactos cuando agregar metadatos exigía inferir estado, autoría o fecha de revisión.
 - El PDF del mapa de procesos fue renderizado para su revisión visual; debe cotejarse con la fuente editable antes de certificar que refleja el flujo vigente.
-- La reconciliación S11 sigue indicando que falta fijar un commit de release común y actualizar las capturas/manuales con esa versión identificada.
+- La línea base por tags se fijó el 4/12 con seis commits independientes; S11 sigue pendiente de trazabilidad HU→prueba→captura y validación integrada sobre esa referencia.
 
 ## Validación realizada
 
@@ -49,6 +49,33 @@ La comprobación fue estática. No se ejecutaron suites de software ni se hicier
 - Comparación de nombres de diagramas Mermaid con sus exportaciones PNG.
 - Búsqueda de marcadores de trabajo; los encontrados corresponden a plantillas, material histórico o pendientes explícitos como las capturas del manual.
 
+## Ampliación multi-repositorio (2026-12-04)
+
+Por indicación del equipo se amplió la revisión a los ocho repositorios públicos visibles de la organización SomnGuard: los seis repositorios de la solución, el sitio `somnguard.github.io` y el repositorio de perfil `.github`. Se inspeccionaron sus ramas `main` y, para resolver la red de desarrollo, las ramas `develop` de API y DB y los PRs de red fusionados. No se recorrió cada rama de trabajo de los ocho repositorios. La lectura fue estática; no se consultaron secretos, reglas administrativas privadas, servidores ni datos de usuarios.
+
+### Información encontrada e incorporada
+
+- Se identificó el tag anotado `final-delivery-2026` en API, DB, Device, Portal, App y Docs. Cada tag apunta al `main` de su propio repositorio al 4/12/2026. Los seis SHA están en [la línea base multi-repositorio](../10-devops/final-delivery-2026-baseline.md); no son un único commit compartido y no prueban que la solución se ejecutara como conjunto.
+- Se reemplazó la afirmación de que no había despliegues productivos versionados: API tiene publicación GHCR por SHA y workflow de producción con backup validado, Liquibase, despliegue y comprobación de salud; DB tiene workflow de validación Liquibase y migración en producción. Los filtros, componentes sin despliegue automatizado y las diferencias con la política de ramas están descritos en [CI/CD](../10-devops/ci-cd-strategy.md) y [ambientes](../10-devops/environments.md).
+- El sitio `somnguard.github.io` se documentó como demo estática con datos de muestra y autenticación/acciones simuladas. No se usa como evidencia de los flujos reales del portal o la app.
+- La búsqueda en los ocho árboles confirma que `docs/02-domain/01-process-map/` contiene el PDF del mapa y un README, pero no una fuente editable del mapa. No se puede certificar que el PDF represente el flujo vigente sin esa fuente o validación del responsable del proceso.
+- La búsqueda de fuente de publicación encontró PDFs SomnGuard en Docs, pero ningún `.tex`/`.bib` correspondiente. El repositorio externo `reivyng/articulo-aplicada` que coincide por nombre contiene un artículo distinto; no se usó ni se modificó.
+- Se corrigieron el onboarding y manuales operativos que aún llamaban “esqueleto” al backend o usaban el perfil, endpoint y archivos `.env` desactualizados; ahora reflejan los repositorios separados y las referencias del API/DB.
+- Se corrigieron los ejemplos de respaldo que escribían en `/backups` dentro del contenedor, aunque el Compose DB no monta esa ruta; ahora la salida se redirige a una carpeta local de host y se advierte que es una plantilla no ejecutada.
+- Se contrastaron los Compose de DB y API en `develop` y los PRs fusionados [API #65](https://github.com/SomnGuard/somnguard-api/pull/65) y [DB #40](https://github.com/SomnGuard/somnguard-db/pull/40): DB crea `somnguard-backend` y el alias `somnguard-postgres`, API usa ambos. Se retiró del setup local el enlace manual de red que ya no aplica a esas ramas.
+- Se detectó una diferencia separada en producción: el workflow DB de `main` aún ejecuta Liquibase en `somnguard-network`, mientras el workflow API espera PostgreSQL en `somnguard-backend`. Quedó en el backlog para que el equipo confirme la red VPS y alinee los workflows; no se intentó cambiar configuración productiva.
+
+### Pendientes que no pueden completarse solo con repositorios
+
+- Capturas actuales de los flujos del portal y la app: requieren una sesión QA autorizada, datos sintéticos y confirmación para conservar/publicar las imágenes. La demo estática no las sustituye.
+- Fuente editable correcta del artículo SomnGuard y validación de citas/declaración de IA por sus autores. Los PDFs no se alteraron.
+- Fuente editable o aprobación del responsable del mapa de procesos.
+- Comprobar la configuración privada de GitHub/VPS, protecciones, secretos, despliegue real y ambientes QA. Los workflows muestran código configurado, no prueban que esos servicios estén activos.
+- Confirmar y alinear con los responsables la red que usa PostgreSQL en producción: el workflow DB y el de API declaran nombres distintos. No se inspeccionó ni se tocó el VPS.
+- Alinear en los repositorios de runtime los filtros de PR a `main` o sin filtro si el equipo quiere que Actions imponga la política de PR solo a `develop`. La política documentada no se cambió y no se abrió ningún PR contra otras ramas.
+
+La referencia coordinada resuelve la identificación de versiones, pero no la sincronización funcional completa descrita por S11: siguen pendientes la trazabilidad HU→prueba→captura, el cotejo de arquitectura y la validación integrada sobre esa línea base.
+
 ## Declaración de uso de IA
 
-OpenAI Codex asistió en el inventario, análisis de consistencia, correcciones descritas y redacción de este informe el 2 de diciembre de 2026. La declaración se limita a esta auditoría y no atribuye uso de IA ni autoría en documentos preexistentes.
+OpenAI Codex asistió en el inventario, análisis de consistencia y redacción de la auditoría inicial el 2 de diciembre de 2026, y en la ampliación multi-repositorio y las correcciones del 4 de diciembre de 2026. La declaración se limita a estas revisiones; no atribuye uso de IA ni autoría en documentos preexistentes.

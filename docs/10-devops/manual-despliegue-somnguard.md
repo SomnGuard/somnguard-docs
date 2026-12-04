@@ -47,6 +47,8 @@
 
 Este manual cubre el despliegue del stack SomnGuard en el VPS identificado en la información recibida. Traefik enruta el tráfico web y TLS; PostgreSQL, el almacenamiento y los servicios internos se conectan por la red Docker `somnguard-network`.
 
+> **Nota de vigencia (2026-12-04):** esta topología refleja la evidencia de despliegue reunida el 30 de octubre de 2026. Los workflows productivos de `main` consultados después no coinciden entre sí: el workflow DB usa `somnguard-network`, mientras el workflow API valida `somnguard-backend`. Antes de repetir un despliegue, el responsable debe verificar las redes y aliases reales del VPS y alinear los workflows; no se ha comprobado ni modificado la configuración del servidor. Seguimiento: [TD-014](../15-project-control/technical-backlog.md#brechas-agregadas-tras-el-cruce-multi-repositorio).
+
 | Componente | Imagen / tecnología | Acceso y función |
 |------------|---------------------|------------------|
 | Proxy | Traefik v3.6.13 | 80/443; TLS Let's Encrypt y enrutamiento por host |
@@ -179,14 +181,14 @@ La base usa el volumen persistente `postgres_data`. Liquibase emplea `changelog/
 ```bash
 cd /home/somnguard/somnguard/repos/somnguard-db
 docker compose --env-file .env up -d postgres
-docker compose --env-file .env run --rm --build liquibase update
-docker compose --env-file .env run --rm liquibase status --verbose
+docker compose --env-file .env --profile tooling run --rm --build liquibase update
+docker compose --env-file .env --profile tooling run --rm liquibase status --verbose
 ```
 
 Rollback: el ejemplo de rollback revierte un changeset y usa una base efímera para validar la evidencia. Confirme el changeset objetivo y tenga un backup verificado antes de cualquier reversión.
 
 ```bash
-docker compose --env-file .env run --rm liquibase rollbackCount 1
+docker compose --env-file .env --profile tooling run --rm liquibase rollbackCount 1
 bash scripts/verify-rollback.sh
 ```
 

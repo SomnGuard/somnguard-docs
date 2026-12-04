@@ -1,7 +1,8 @@
 # Análisis para el manual de usuario de SomnGuard
 
-**Fecha de revisión:** 9 de octubre de 2026  
-**Versión app revisada:** `somnguard-app` 
+**Fecha de revisión documental:** 4 de diciembre de 2026
+
+**Línea base de código:** [`final-delivery-2026`](../10-devops/final-delivery-2026-baseline.md); el manual de interfaz conserva su revisión visual del 9 de octubre de 2026 y no se volvió a probar en QA.
 **Fuente guía:** `manual-usuario.pdf` (21 páginas)  
 **Alcance:** repositorios `somnguard-portal`, `somnguard-app`, `somnguard-api`, `somnguard-db`, `somnguard-device` y `somnguard-docs`.
 
@@ -23,8 +24,12 @@ El estilo es directo, dirigido a quien usa el sistema, con frases breves y vocab
 | `somnguard-db/` | Migraciones Liquibase; esquemas de seguridad, parametrización, dispositivos, telemetría, notificaciones y analítica | Entidades y relaciones persistentes |
 | `somnguard-device/` | Servicio de borde en Python para cámara, análisis, alertas sonoras, buffer y sincronización | Detecta y comunica eventos; no es una pantalla de usuario final |
 | `somnguard-docs/` | Gobernanza, requisitos, arquitectura, datos, contratos API, módulos, operación y capacitación | Evidencia y contexto complementario; existe onboarding técnico, no manual de usuario vigente |
+| `somnguard.github.io/` | Sitio estático de muestra con autenticación, datos y controles simulados en el navegador | No se conecta al backend ni demuestra los flujos del portal real |
+| `.github/` | Perfil y recursos institucionales de la organización | No es una aplicación ni una fuente de comportamiento de usuario |
 
 Los nombres genéricos mencionados en la solicitud no coinciden literalmente con todas las carpetas. La estructura real tiene `somnguard-portal` además de `somnguard-app`; el código fuente de la app está anidado en `SomnGuard-app/`. `somnguard-docs` ya contiene documentación extensa. Se eligió `docs/14-training-and-adoption/` porque su README declara esa sección como destino de manuales, guías de capacitación y adopción.
+
+El README de `somnguard.github.io` identifica ese sitio como demostración estática: los registros vienen de datos de muestra, el inicio de sesión se simula en `localStorage` y las acciones administrativas no llegan a la API. Por eso sus pantallas no se usan para completar ni validar las capturas del manual del portal/app reales.
 
 ### 1.3 Funcionalidades verificadas
 
@@ -82,7 +87,7 @@ Se inició el portal Vite localmente, pero el entorno no contiene el ejecutable 
 | Dispositivos | Sí | Alta, asignación, vínculo, token, estado, heartbeat, configuración y vista en vivo | `DeviceListPage.tsx`, `DeviceConfigPage.tsx`, `AutoLiveBox.tsx`; API/device | Procedimiento físico de instalación, recuperación, cobertura y red aprobada |
 | Solución de problemas | Sí | Sin equipo, equipo desconectado, streaming sin imagen, filtros vacíos, credenciales/código inválido | Mensajes UI, `getUserMessage`, `AutoLiveBox`, servicios | Teléfono/canal de soporte, SLA y escalamiento |
 | Recomendaciones y glosario | Sí | Uso seguro de monitor, evento, evidencia, severidad, heartbeat y sincronización | `docs/02-domain/glossary.md`; README dispositivo | Aprobación de terminología dirigida al usuario |
-| Capturas | Sí, pendiente | Referencias de imagen en pasos representativos | No había capturas del entorno; ejecución Vite posible, Chromium ausente | Tomar capturas reales en QA con datos sintéticos y autorización |
+| Capturas | Sí, pendiente | Referencias de imagen en pasos representativos | Los repositorios incluyen capturas de despliegue, pero no un conjunto de pantallas actuales para los flujos de usuario; el sitio estático es simulado | Capturar los flujos del portal y de la app en un ambiente autorizado, con cuenta de prueba y datos sintéticos; ocultar tokens, identificadores personales e imágenes de personas |
 | Anexos técnicos | Parcial | Solo equivalencias útiles de estados y pasos de ayuda | API/DB/device como evidencia | Se excluyen endpoints, SQL, credenciales y configuración interna del manual final |
 
 ## 3. Índice propuesto y adoptado
@@ -121,3 +126,5 @@ Se inició el portal Vite localmente, pero el entorno no contiene el ejecutable 
 ## 5. Criterio de fidelidad
 
 El manual describe operaciones que tienen una ruta y comportamiento visibles. La existencia de una operación únicamente en un controlador o tabla no basta para presentarla como función de usuario. Las tareas de instalación, emisión de tokens y rotación de credenciales quedan restringidas a los flujos administrativos visibles y se señalan como acciones sensibles. No se incluyen credenciales de ejemplo, endpoints, consultas SQL ni pasos de instalación para desarrolladores.
+
+La revisión multi-repositorio del 4 de diciembre fijó una referencia de código por tag, pero no sustituyó la inspección visual de la interfaz ni generó capturas nuevas. No deben marcarse las capturas como completas hasta obtener imágenes de QA con información sintética y aprobación para conservarlas.
