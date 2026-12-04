@@ -57,7 +57,7 @@
 - [ ] Sin defectos P0 o P1 abiertos
 - [ ] Documentación actualizada
 - [ ] CHANGELOG actualizado si aplica
-- [ ] Código en rama `hu-<repo>-###-<ambiente>` o mergeado a `develop`
+- [ ] Código integrado a `develop` mediante PR revisado desde una rama basada en `develop`
 
 ## Referencias
 

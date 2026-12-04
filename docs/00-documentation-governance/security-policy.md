@@ -25,7 +25,7 @@ Política para el gobierno de los repositorios del proyecto SomnGuard, protecci�
 |------|-------|
 | Repositorios | Uno por componente: `somnguard-docs`, `somnguard-api`, `somnguard-db`, `somnguard-app`, `somnguard-portal`, `somnguard-device` |
 | Rama por defecto | `main` es estable y protegida |
-| Protección de ramas | `main`, `qa` y `develop` requieren PR con revisión; prohibido push directo |
+| Protección de ramas | PRs revisados solo hacia `develop`; `qa`, `staging` y `main` no reciben PRs ni cambios directos de trabajo. Sus referencias se actualizan por el proceso de promoción aprobado |
 | Owners | Asignación manual por área en cada PR |
 | Acceso | Mínimo privilegio: contribuidor a la rama propia, reviewer al flujo de PR, admin a `main` |
 | Licencia | Definir licencia por repositorio antes del primer release |
@@ -57,7 +57,7 @@ Política para el gobierno de los repositorios del proyecto SomnGuard, protecci�
 |-----|-----------------|
 | Mantenedor | Aprueba PRs, gestiona releases, aplica esta política |
 | Contribuidor | Aporta documentación/código sin tocar ramas protegidas |
-| Líder técnico | Aprueba PRs hacia `main` (ver [`../10-devops/ci-cd-strategy.md`](../10-devops/ci-cd-strategy.md)) |
+| Líder técnico | Aprueba la promoción del release a producción después de la validación de QA (ver [`../10-devops/ci-cd-strategy.md`](../10-devops/ci-cd-strategy.md)) |
 | QA | Valida contenido en `qa` (ver `./definition-of-done.md`) |
 
 ## Ver también

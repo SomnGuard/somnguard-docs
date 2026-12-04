@@ -28,7 +28,7 @@ Todo cambio entra por **Pull Request**. No se commitea directo en `develop`, `qa
 ```
 somnguard-docs/
 ├── docs/
-│   ├── NN-seccion/          # Secciones numeradas (00-15)
+│   ├── NN-seccion/          # Secciones numeradas (00-16)
 │   │   ├── README.md        # Índice obligatorio de la sección
 │   │   └── documento.md
 │   └── 99-archive/          # Historia documental (nunca se elimina)
@@ -54,7 +54,7 @@ somnguard-docs/
 
 ### Agregar un documento
 
-1. Crear rama `feat/doc-<descripcion>` desde `develop`.
+1. Crear una rama de trabajo desde `develop` (por ejemplo, `docs/doc-<descripcion>` o `feat/doc-<descripcion>`).
 2. Crear el archivo con la estructura mínima (logo, título, estado, fecha).
 3. Enlazarlo desde el `README.md` de la sección.
 4. Commit con Conventional Commits (`docs(NN-seccion): ...`).

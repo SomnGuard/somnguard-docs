@@ -49,7 +49,7 @@ Cada caso de prueba declara: precondición, pasos, resultado esperado y trazabil
 
 - Los módulos críticos (análisis visual en edge, ingesta de eventos, alertas) tendrán prioridad de cobertura.
 - Objetivo inicial: al menos un test por caso de uso crítico.
-- La cobertura objetivo porcentual se define en un sprint de calidad (ver preguntas abiertas).
+- Para el corte del plan de mejoramiento, el umbral de referencia es al menos 70 % de cobertura de líneas por cada repositorio de código al que aplique el criterio S5. El alcance de cada repositorio debe conservarse explícito; no se debe sumar como si fuera una sola cobertura global.
 
 ## Estrategia por módulo
 
@@ -84,6 +84,24 @@ La estrategia verifica los requisitos no funcionales del catálogo (ver [`../04-
 
 ## Pendientes
 
-- Definir cobertura objetivo.
+- Confirmar si `somnguard-db` debe tener una métrica unitaria de líneas o si sus migraciones se verifican con pruebas de aplicación/rollback.
 - Definir herramienta de reportes de cobertura y calidad (ej: JaCoCo).
 - Incorporar pruebas automatizadas al DoD formal (según metodología).
+
+## Corte de cobertura registrado (28–29 de noviembre de 2026)
+
+Estos resultados pertenecen a los PR preparados para `develop`; son una instantánea histórica de los componentes medidos, no una afirmación de cobertura del sistema completo ni de CI en `main`.
+
+| Repositorio | Cobertura de líneas | Pruebas aprobadas | Evidencia CI |
+|---|---:|---:|---|
+| API | 70,06 % (3.671/5.240) | 197 | [CI y PR #69](https://github.com/SomnGuard/somnguard-api/actions/runs/46330063964/job/141557584663) |
+| Device | 70,27 % (3.240/4.611) | 273 | [CI y PR #32](https://github.com/SomnGuard/somnguard-device/actions/runs/46332974579/job/141566809451) |
+| Portal | 72,01 % (2.661/3.695) | 139 | [CI y PR #18](https://github.com/SomnGuard/somnguard-portal/actions/runs/46332561968/job/141565499591) |
+| DB | No comparable percentage in this run | Apply/rollback/reapply de Liquibase | Verificar si el criterio de cobertura de líneas aplica a este repositorio. |
+| App móvil | No medido en este corte | El repositorio define `jest --ci`; no se ejecutó durante este cotejo documental. | Requiere corrida y reporte propios. |
+
+El Acta y el plan exigen que el umbral y los CI se evalúen según el flujo de integración aprobado. En el flujo acordado para estos PR, la base es `develop`; el estado de `main` debe comprobarse cuando los cambios se promuevan por el proceso de ambientes.
+
+### Declaración de uso de IA para esta actualización
+
+OpenAI Codex asistió en la redacción de esta sección y cotejó los valores con la evidencia archivada de S5 del 28–29/11. El resto de la estrategia no queda atribuido a IA por esta nota.

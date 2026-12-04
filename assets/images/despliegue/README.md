@@ -70,7 +70,7 @@ Si algo sensible aparece en pantalla, recortar, tapar o repetir la captura. No s
 Desde `docs/10-devops/manual-despliegue-somnguard.md` hay que subir dos niveles:
 
 ```markdown
-![Estado de contenedores](../../assets/images/despliegue/2026-10-30/01-docker-ps.png)
+![Estado de contenedores](2026-10-30/01-docker-ps.png)
 *Figura 1. `docker ps` — servicios arriba y PostgreSQL healthy.*
 ```
 

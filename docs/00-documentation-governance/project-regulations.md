@@ -136,21 +136,19 @@ Incluir tabla en cada documento importante:
 
 ### Estructura de ramas
 
-- **`main`** — rama de producción, siempre estable y desplegable
-- **`develop`** — rama de integración, para cambios integrados
-- **`qa`** — rama de QA/pruebas antes de pasar a main
-- **`hu-<repo>-###-dev/qa/main`** — desarrollo de historias de usuario (REPO ∈ DEVICE, API, DB, APP, PORTAL; ver `agile-conventions.md`)
-- **`fix/doc-<descripcion>`** — correcciones urgentes sobre documentación estable
+- **`develop`** — rama de integración; recibe cambios por PR revisados.
+- **`qa`** — ambiente de validación que recibe una versión promovida después de integrarla en `develop`.
+- **`main`** — producción/documentación estable, actualizada después de validar QA y aprobar el release.
+- **Ramas de trabajo** — creadas desde `develop`; por ejemplo, `hu-api-012-dev`, `docs/doc-module-catalog` o `fix/doc-scope`.
 
-### Reglas de merge
+### Reglas de integración y promoción
 
-- Todo cambio debe realizarse mediante **Pull Request (PR)**
-- **Mínimo requisitos para merge:**
-  - 1 aprobación de revisión técnica (Líder Técnico)
-  - Pruebas locales exitosas
-  - Sin conflictos
-- **Merge a main** requiere aprobación explícita del Líder Técnico
-- **Merge a develop** requiere aprobación de al menos 1 revisor
+- Todo cambio se trabaja en una rama creada desde `develop` y se propone mediante un PR dirigido a `develop`.
+- No se abren PR hacia `qa`, `staging` ni `main`.
+- Los PR hacia `develop` requieren las revisiones y checks configurados, pruebas acordes al cambio y ausencia de conflictos.
+- QA valida la versión ya integrada en `develop` antes de promoverla al siguiente ambiente.
+- La promoción a producción requiere aprobación del responsable del release; no es un PR hacia `main`.
+- Las ramas protegidas no se modifican directamente. La promoción de referencias/artefactos debe usar el mecanismo aprobado para el repositorio y dejar trazabilidad del commit y ambiente.
 
 ## 8. Mensajes de commit
 

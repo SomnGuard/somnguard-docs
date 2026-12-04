@@ -24,6 +24,7 @@ Reglas y lineamientos comunes para documentar con un criterio uniforme, mantener
 | Archivo | Descripción | Estado |
 |---------|-------------|--------|
 | [documentation-rules.md](./documentation-rules.md) | Naming, estructura mínima, estados, índices y diagramas | Estable |
+| [repository-audit-2026-12-02.md](./repository-audit-2026-12-02.md) | Auditoría de estructura, enlaces e instrucciones de integración | En progreso |
 | [structure-rules.md](./structure-rules.md) | Reglas para documentar módulos del backend | En progreso |
 | [git-conventions.md](./git-conventions.md) | Ramas, flujos y Conventional Commits | En progreso |
 | [security-rules.md](./security-rules.md) | Reglas de seguridad y privacidad | En progreso |

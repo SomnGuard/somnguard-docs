@@ -11,7 +11,7 @@
 ## Respaldo y recuperación
 
 **Estado:** En progreso
-**Fecha:** 2026-08-19
+**Fecha:** 2026-12-04
 
 </div>
 
@@ -26,7 +26,7 @@ Estrategia de respaldo y recuperación de la **base de datos** de SomnGuard. Ali
 | BD PostgreSQL (todos los schemas) | Datos de negocio de los 6 módulos | Alta |
 | Almacenamiento compatible con S3 (evidencia multimedia) | Imágenes/videos de eventos | Alta / PII |
 | Changelogs Liquibase (en git) | Definición versionada del esquema | Media (recuperable desde git) |
-| Archivos `.env.*` | Configuración por ambiente — **sin secretos versionados** | Fuera de git |
+| Archivo local `.env` | Configuración de ejecución — **no versionar** | Fuera de Git |
 
 > El esquema no requiere backup de datos porque vive en git; lo que se respalda son los **datos**. La recuperación combina *restaurar datos* + *reaplicar/verificar migraciones al tag correcto*.
 
@@ -44,16 +44,16 @@ Estrategia de respaldo y recuperación de la **base de datos** de SomnGuard. Ali
 ### 1. Dump lógico (`pg_dump`)
 
 ```bash
-docker compose --env-file .env.develop exec -T postgres \
-  pg_dump -U <user> -d somnguard -F c -f /backups/somnguard_$(date +%Y%m%d_%H%M).dump
+mkdir -p backups
+docker compose --env-file .env exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -F c' > "./backups/somnguard_$(date +%Y%m%d_%H%M).dump"
 
 # Dump de un solo schema/módulo (respaldo granular)
-docker compose --env-file .env.develop exec -T postgres \
-  pg_dump -U <user> -d somnguard -n <schema_modulo> -F c -f /backups/<modulo>_$(date +%Y%m%d).dump
+docker compose --env-file .env exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -n telemetry_service -F c' > "./backups/telemetry_service_$(date +%Y%m%d).dump"
 ```
 
 - Respaldo **por schema** permite recuperar un solo módulo sin tocar los demás.
 - El RPO de este método es el **intervalo entre dumps**.
+- La redirección guarda la salida en `backups/` del host desde el que se ejecuta el comando. El Compose de DB no monta `/backups`; por eso no se escribe un path interno del contenedor. Mantenga esa carpeta fuera de Git, cifrada y en un destino persistente autorizado.
 
 ### 2. PITR (Point-In-Time Recovery) — para producción
 
@@ -62,9 +62,10 @@ Base física (`pg_basebackup`) + archivado continuo de WAL. Recomendado cuando e
 ## Restauración
 
 ```bash
-docker compose --env-file .env.develop exec -T postgres \
-  pg_restore -U <user> -d somnguard --clean --if-exists /backups/somnguard_YYYYMMDD_HHMM.dump
+cat "./backups/somnguard_YYYYMMDD_HHMM.dump" | docker compose --env-file .env exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists'
 ```
+
+Ejecute `--clean` solo en una instancia aislada y con un backup verificado; puede eliminar objetos existentes de la base destino. No use este ejemplo directamente contra QA o producción.
 
 Orden recomendado de recuperación total:
 1. Levantar PostgreSQL limpio del ambiente.

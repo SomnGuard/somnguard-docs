@@ -80,3 +80,14 @@ docs/
 - **2026-10-09**: se agregó la sección `16-scientific-publications/` con los PDF españoles del artículo SomnGuard en formatos IEEE, ACM y APA7.
 - **2026-08-19**: estructura ampliada con plantillas reutilizables y documentos de proceso (gobernanza, dominio, producto, requisitos, operaciones, control de proyecto), alineados con la arquitectura hexagonal y las convenciones ágiles.
 - **2026-08-16**: unificación de las estructuras anteriores en una sola, organizada por secciones y sin orientación a microservicios.
+
+## Revisiones documentales (1–4 de diciembre de 2026)
+
+- [Auditoría APA 7 y referencias del artículo](docs/16-scientific-publications/somnguard-edge-cloud/es/apa7-s8-audit-2026-12-01.md)
+- [Reconciliación documental con la versión construida](docs/11-quality-assurance/s11-documentation-reconciliation-2026-12-01.md)
+- [Auditoría general del repositorio](docs/00-documentation-governance/repository-audit-2026-12-02.md)
+- [Línea base multi-repositorio `final-delivery-2026`](docs/10-devops/final-delivery-2026-baseline.md)
+- [Análisis del manual técnico](docs/13-operations/analisis-manual-tecnico.md)
+- [Análisis del manual de usuario](docs/14-training-and-adoption/analisis-manual-usuario.md)
+
+**Declaración de uso de IA:** OpenAI Codex asistió en las revisiones S8/S11 del 1/12/2026, la auditoría de consistencia del 2/12/2026 y la búsqueda multi-repositorio del 4/12/2026, así como en la redacción de los informes enlazados. Esto no atribuye a IA documentos previos ni el trabajo de otros colaboradores.

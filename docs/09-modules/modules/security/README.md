@@ -116,4 +116,5 @@ Ver contrato completo en [`../../../07-api-design/contracts/`](../../../07-api-d
 - Data model: [data-model.md](./data-model.md)
 - Eventos: [events.md](./events.md)
 - Decisiones internas: [decisions.md](./decisions.md)
+- Análisis de features: [features-analysis.md](./features-analysis.md)
 - Repo (código): `somnguard-api/backend-java` → `com.somnguard.security`

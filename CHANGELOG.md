@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed (2026-12-04)
+- **Auditoría cruzada de repositorios:** se fijó el tag coordinado `final-delivery-2026`, se documentaron los workflows reales de CI/despliegue API/DB y se aclararon los límites de promoción y las diferencias con la política de PR a `develop`.
+- **Fuentes de manual y artículo:** se distinguió el sitio estático de demostración del portal real y se corrigió la referencia ambigua a `articulo-aplicada`; siguen pendientes capturas de usuario autorizadas y la fuente editable correcta del artículo SomnGuard.
+- **Manuales y backlog:** se alinearon perfiles, `.env`, red Compose y comandos de respaldo con los Compose versionados; se corrigió el setup local para API/DB `develop` (PRs #65 y #40) y se registró TD-014 por la diferencia aún visible entre redes de los workflows productivos.
+
+### Changed (2026-12-02)
+- **Auditoría documental:** se corrigió un enlace relativo roto, se indexaron informes y manuales existentes, y se alinearon las guías de ramas/CI con el flujo de PR a `develop` y promoción posterior por ambientes. Se agregó el informe de auditoría y se normalizó el encabezado de los informes S8/S11.
+
 ### Changed (2026-11-03)
 - **Punto 10 — infraestructura alineada con implementación:** ADR-006 y las referencias de arquitectura, despliegue y setup local usan el contrato S3-compatible, distinguen S3Mock local de SeaweedFS en el VPS y aclaran que `minio_key`/SDK MinIO no significan servidor MinIO desplegado.
 - **ADRs de infraestructura:** ADR-007 queda reemplazada por ADR-014, que describe el baseline Actuator/Micrometer realmente configurado. ADR-008 enlaza evidencia del Traefik desplegado y registra que la configuración Compose fuente aún no está versionada.
