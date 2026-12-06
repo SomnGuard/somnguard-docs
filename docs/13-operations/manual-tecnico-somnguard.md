@@ -2,6 +2,7 @@
 
 **Operación, configuración y mantenimiento**  
 **Edición 1.0 · 9 de octubre de 2026**  
+**Revisión técnica:** 4 de diciembre de 2026
 **Dirigido a:** personal de desarrollo, DevOps, base de datos y operación del dispositivo
 
 <div style="page-break-after: always;"></div>
@@ -23,9 +24,9 @@
 
 ## 1. Sobre este manual
 
-Este manual reúne instrucciones técnicas para trabajar con los repositorios actuales de SomnGuard. Cubre configuración y desarrollo local, comprobaciones operativas, API, migraciones, streaming y dispositivo edge. No certifica un despliegue productivo: la documentación del proyecto aún deja abiertas la topología productiva, la recuperación, la observabilidad y la distribución final.
+Este manual reúne instrucciones técnicas para trabajar con los repositorios de SomnGuard. Cubre configuración y desarrollo local, comprobaciones operativas, API, migraciones, streaming y dispositivo edge. API y DB contienen workflows de despliegue a producción, pero la lectura del código no confirma que sus secretos, servidores o ejecuciones estén activos. La recuperación, la observabilidad y la distribución integrada siguen teniendo límites descritos en este manual.
 
-La revisión se hizo por inspección estática el 9 de octubre de 2026. Los comandos de este documento provienen de archivos de configuración o documentación de cada repositorio; no se ejecutaron contra el sistema. Antes de usarlos en QA, valide los valores de ambiente y el directorio desde el que corre cada comando.
+La revisión documental se actualizó el 4 de diciembre de 2026 contra la línea base [por tag y repositorio](../10-devops/final-delivery-2026-baseline.md). Los comandos provienen de archivos de configuración o documentación; no se ejecutaron en esta revisión. Antes de usarlos en QA, valide los valores de ambiente y el directorio desde el que corre cada comando.
 
 ### 1.1 Audiencia y conocimientos previos
 
@@ -95,33 +96,33 @@ Los siguientes pasos corresponden a desarrollo y mantienen las unidades separada
 
 ### 4.1 PostgreSQL y Liquibase
 
-Desde `somnguard-db/`, prepare el archivo indicado por el setup local con valores de desarrollo propios. No use las contraseñas de ejemplo para datos compartidos.
+Desde `somnguard-db/`, use la rama `develop`, copie la plantilla a `.env` y defina valores locales. La DB del tag `final-delivery-2026` es anterior al Compose con red compartida; no mezcle ese tag con API `develop` ni use credenciales de ejemplo para datos compartidos.
 
 ```bash
-cp .env.example .env.develop
-# Edite .env.develop y configure usuario, contraseña, base y puerto de desarrollo.
-docker compose --env-file .env.develop up -d postgres
-docker compose --env-file .env.develop run --rm liquibase update
+cp .env.example .env
+# Edite .env con usuario, contraseña, base y puerto locales.
+docker compose --env-file .env up -d postgres
+docker compose --env-file .env --profile tooling run --rm --build liquibase update
 ```
 
 El contenedor de Liquibase utiliza `changelog/changelog-master.yaml`. El estado de migraciones se consulta con:
 
 ```bash
-docker compose --env-file .env.develop run --rm liquibase status --verbose
+docker compose --env-file .env --profile tooling run --rm --build liquibase status --verbose
 ```
 
 ### 4.2 API y almacenamiento de evidencia
 
-El Compose de `somnguard-api/` inicia el API y S3Mock. PostgreSQL debe estar disponible por separado. Copie `.env.example` a `.env`, haga coincidir URL/puerto/nombre/usuario/contraseña con la DB anterior y revise las rutas de claves antes de arrancar.
+El Compose de `somnguard-api/` inicia el API, S3Mock y MailHog. Copie `.env.example` a `.env`, alinee `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` y `DATABASE_NETWORK` con DB, y revise las rutas de claves antes de arrancar. Use las ramas `develop` actuales de ambos repositorios: [API PR #65](https://github.com/SomnGuard/somnguard-api/pull/65) y [DB PR #40](https://github.com/SomnGuard/somnguard-db/pull/40) integraron la red compartida `somnguard-backend` y el alias `somnguard-postgres` en los Compose. La etiqueta `final-delivery-2026` de DB precede esa corrección; no mezcle esa línea base con el Compose de API en `develop`. Consulte el [setup local](../10-devops/local-setup.md) para los pasos completos.
 
 ```bash
 cd ../somnguard-api
 cp .env.example .env
 # Edite .env con valores locales; nunca reutilice secretos de ejemplo en producción.
-docker compose --env-file .env up -d --build
+docker compose --env-file .env up -d --build api
 ```
 
-Compruebe `http://localhost:8080/actuator/health` y abra `http://localhost:8080/swagger-ui.html`. El README del API indica `/health`, pero la configuración activa y `SecurityConfig` usan `/actuator/health`.
+Compruebe `http://localhost:8080/actuator/health` y abra `http://localhost:8080/swagger-ui.html`; estas rutas coinciden con el README y la configuración del API en la línea base.
 
 Para video con LiveKit, defina la URL, dirección anunciada y claves locales compartidas entre API y LiveKit; habilite el perfil:
 
@@ -201,7 +202,7 @@ Ejecute estos comandos en el repositorio Compose correspondiente:
 
 ```bash
 # En somnguard-db
-docker compose --env-file .env.develop ps
+docker compose --env-file .env ps
 
 # En somnguard-api
 docker compose --env-file .env logs -f api
@@ -292,9 +293,9 @@ No aplique SQL manual como sustituto del changelog. Resuelva antes la diferencia
 
 El estado persistente incluye PostgreSQL y los objetos de evidencia S3; respaldar uno solo puede dejar referencias rotas. El volumen local de S3Mock se llama `s3mock-data`; PostgreSQL usa `postgres_data`. Las estrategias documentales dejan sin confirmar cifrado/destino, frecuencia, PITR, RTO/RPO y restore drill.
 
-La guía `docs/13-operations/backup-and-recovery.md` ofrece propuestas de dump/restauración, pero no hay evidencia aquí de que se hayan probado contra este despliegue ni de que la ruta de salida esté montada. Antes de usarla, defina un destino persistente y protegido, respalde DB y medios de forma coordinada y ensaye la restauración en un entorno efímero. No restaure sobre producción como diagnóstico.
+La guía `docs/13-operations/backup-and-recovery.md` ofrece comandos de ejemplo que guardan el dump en el host; no hay evidencia aquí de que se hayan ejecutado ni de que los backups se copien a un destino externo persistente. Antes de usarla, proteja el directorio local, respalde DB y medios de forma coordinada y ensaye la restauración en un entorno efímero. No restaure sobre producción como diagnóstico.
 
-El repositorio API publica una imagen mediante GitHub Actions desde ramas configuradas, pero eso no equivale a un release coordinado de API, DB, portal, app y edge. Revise compatibilidad de migraciones, variables y clientes por ambiente y siga el proceso de release aprobado. No existe un único comando de actualización para todo el sistema.
+El repositorio API publica imágenes por SHA desde `main` y `develop`; su workflow de producción despliega API tras un `Docker Publish` exitoso asociado a `main`. DB tiene un workflow separado de validación y migración de producción. Esto no equivale a promover automáticamente ni desplegar de forma coordinada API, DB, portal, app y edge. Revise compatibilidad de migraciones, variables y clientes por ambiente y siga el proceso de release aprobado. No existe un único comando de actualización para todo el sistema.
 
 ## 11. Diagnóstico de problemas
 
@@ -315,11 +316,11 @@ El repositorio API publica una imagen mediante GitHub Actions desde ramas config
 
 | Para | Comando o referencia |
 |---|---|
-| Levantar PostgreSQL local | `cd somnguard-db && docker compose --env-file .env.develop up -d postgres` |
-| Aplicar migraciones | `cd somnguard-db && docker compose --env-file .env.develop run --rm liquibase update` |
+| Levantar PostgreSQL local | `cd somnguard-db && docker compose --env-file .env up -d postgres` |
+| Aplicar migraciones | `cd somnguard-db && docker compose --env-file .env --profile tooling run --rm --build liquibase update` |
 | Ver salud de API | `http://localhost:8080/actuator/health` |
 | Ver contrato API | `http://localhost:8080/swagger-ui.html` |
-| Levantar API y S3Mock | `cd somnguard-api && docker compose --env-file .env up -d --build` |
+| Levantar API y S3Mock | Con DB y API en `develop`, y los mismos valores locales de `DATABASE_NETWORK` y credenciales: `cd somnguard-api && docker compose --env-file .env up -d --build api` |
 | Levantar streaming opcional | `cd somnguard-api && docker compose --env-file .env --profile livekit up -d --build` |
 | Iniciar portal | `cd somnguard-portal && npm run dev` |
 | Iniciar Expo | `cd somnguard-app/SomnGuard-app && npm run start` |
@@ -332,7 +333,7 @@ Los comandos de inicio se ofrecen para entornos locales y presuponen `.env` conf
 - `somnguard-docs/docs/05-architecture/architecture-document.md`: vista arquitectónica y decisiones.
 - `somnguard-docs/docs/07-api-design/`: convenciones y autenticación; contraste contratos con Swagger actual.
 - `somnguard-docs/docs/06-data-architecture/migration-strategy.md`: estructura de changelogs.
-- `somnguard-docs/docs/10-devops/local-setup.md` y `environments.md`: flujo de desarrollo/ambientes; algunas instrucciones requieren actualización.
+- `somnguard-docs/docs/10-devops/local-setup.md` y `environments.md`: flujo local, perfiles y límites de red entre Compose.
 - `somnguard-docs/docs/13-operations/backup-and-recovery.md`, `observability.md` e `incident-management.md`: estrategia aún con decisiones pendientes.
 - `somnguard-device/README.md`, `somnguard-api/README.md`, `somnguard-portal/README.md` y `somnguard-app/README.md`: requisitos y comandos de cada repositorio; contrastar con el commit actual.
 - [Informe, matriz, índice y pendientes](./analisis-manual-tecnico.md).

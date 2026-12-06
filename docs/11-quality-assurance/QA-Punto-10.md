@@ -7,6 +7,8 @@
 **Base:** `develop` (`4bfa83d`)
 **Estado:** CONDITIONAL — documentación alineada con la evidencia disponible; falta versionar la configuración fuente del despliegue VPS para que sea reproducible.
 
+**Actualización QA-10-01 (5 de diciembre de 2026):** el smoke test local de S3Mock pasó para operaciones básicas y persistencia del volumen. Esta comprobación no valida el flujo de SomnGuard API/UI ni el proveedor de producción; ver [registro](./S3Mock-smoke-2026-12-05.md).
+
 ## 1. Objetivo
 
 Alinear las decisiones de arquitectura y la documentación de desarrollo, despliegue y operación con la infraestructura observada para almacenamiento multimedia, Traefik y observabilidad. La ADR-007 de observabilidad queda reemplazada al no existir el stack OTel/LGTM como despliegue versionado.
@@ -45,14 +47,15 @@ Alinear las decisiones de arquitectura y la documentación de desarrollo, despli
 | Revisión de persistencia local S3Mock | PASS documental | Compose monta `s3mock-data` en `/s3mockroot` y habilita `RETAIN_FILES_ON_EXIT=true`. |
 | Revisión del baseline de observabilidad | PASS documental | Se cotejó la configuración del API y dependencias Actuator/Micrometer con el inventario de documentación. |
 | Revisión de evidencia VPS | PASS documental limitada | Se consultó el manual y evidencia fechada 2026-10-30. No se ejecutaron comandos contra el VPS durante esta tarea. |
+| Smoke test local S3Mock | PASS limitado | `adobe/s3mock:4.12.4`, bucket `somnguard-evidence`; PUT/HEAD/GET/list y lectura posterior al reinicio con volumen persistente. El hash de 50 bytes coincidió. Ver [registro reproducible](./S3Mock-smoke-2026-12-05.md). No valida API/UI, SeaweedFS, producción ni restauración. |
 | `git diff --check` | PASS | Sin errores de whitespace. Git puede mostrar avisos de conversión LF/CRLF de Windows. |
-| Pruebas de aplicación / despliegue | N/A | Los cambios son documentales; no se modificó código ejecutable ni se levantó el stack. |
+| Pruebas de aplicación / despliegue | No ejecutadas | No se modificó código ejecutable ni se levantó el stack de SomnGuard. El smoke test aislado de S3Mock se registra por separado y no valida la integración de la aplicación. |
 
 ## 6. Validación recomendada para QA
 
 | ID | Caso | Resultado esperado | Estado |
 |---|---|---|---|
-| QA-10-01 | Levantar almacenamiento local con el Compose del API y subir/leer una evidencia de prueba. | El API usa S3Mock mediante el contrato S3 y mantiene los objetos tras reinicio del servicio. | Pendiente de ejecución en ambiente local. |
+| QA-10-01 | Levantar S3Mock local y subir/leer un objeto de prueba; comprobar que persiste tras reiniciar el servicio. | El objeto puede escribirse, consultarse y leerse de nuevo desde S3Mock después del reinicio. | **PASS limitado (2026-12-05):** PUT, HEAD, GET y listado confirmados; objeto persistió en el volumen dedicado. [Registro](./S3Mock-smoke-2026-12-05.md). No se probó carga desde la API/UI ni SeaweedFS. |
 | QA-10-02 | Verificar el VPS contra la versión exacta de Traefik, SeaweedFS, endpoints y TLS documentados. | Coincidencia con el manual y sus evidencias, sin asumir que los ejemplos ADR sean configuración activa. | Pendiente de acceso al VPS. |
 | QA-10-03 | Incorporar y revisar en un repositorio la configuración Compose fuente del VPS. | Despliegue reproducible, configuración saneada de secretos y endpoints comprobables. | Pendiente. |
 | QA-10-04 | Revisar los endpoints Actuator en cada perfil/ambiente. | Solo endpoints aprobados y protegidos quedan accesibles según la política del ambiente. | Pendiente de validación de seguridad por QA/DevOps. |

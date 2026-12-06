@@ -1,8 +1,9 @@
 # Análisis del manual técnico de SomnGuard
 
-**Fecha de revisión:** 9 de octubre de 2026  
-**Alcance:** repositorios `somnguard-api`, `somnguard-db`, `somnguard-device`, `somnguard-portal`, `somnguard-app` y `somnguard-docs`.  
-**Método:** lectura estática del código, configuración y documentación. No se levantaron servicios ni se ejecutaron pruebas o comandos de despliegue.
+**Fecha de revisión:** 4 de diciembre de 2026
+
+**Alcance:** los seis repositorios de la solución y los dos repositorios auxiliares visibles de la organización: `somnguard-api`, `somnguard-db`, `somnguard-device`, `somnguard-portal`, `somnguard-app`, `somnguard-docs`, `somnguard.github.io` y `.github`.
+**Método:** lectura estática de código, documentación y workflows en GitHub. Para fijar una versión comparable se consultó el tag `final-delivery-2026` de cada repositorio. No se levantaron servicios ni se ejecutaron pruebas o comandos de despliegue.
 
 ## 1. Análisis de la guía de referencia
 
@@ -22,10 +23,12 @@ Los repositorios son directorios hermanos. La carpeta que los contiene no es un 
 | `somnguard-portal/` | React 19, TypeScript, Vite 8 y `oxlint` | Portal web para usuarios y administración |
 | `somnguard-app/SomnGuard-app/` | React Native, Expo SDK 57, Expo Router, LiveKit/WebRTC | App Android/iOS; los módulos nativos de video necesitan una compilación de desarrollo o APK |
 | `somnguard-docs/` | Arquitectura, contratos, migraciones, DevOps, operación y onboarding | Fuente complementaria; varios documentos conservan descripciones que no coinciden con el código actual |
+| `somnguard.github.io/` | Sitio estático de demostración; usa datos de muestra y flujos simulados en navegador | No es el portal conectado a la API y no sirve como evidencia de comportamiento real |
+| `.github/` | Perfil público y logo de la organización | Material institucional; no es un repositorio ejecutable del sistema |
 
 ### 2.1 Baseline observado
 
-Las ramas y commits observados durante la revisión fueron: API `chore/production-deployment` (`ddcf413`); DB `develop` (`90561d2`); dispositivo `develop` (`9540992`); portal `feat/endpoint-consumption-admin-panel` (`e180d72`); app `develop` (`963d6e9`); documentación `main` (`bd8726f`). El `README.md` de `somnguard-db` tenía cambios locales antes de esta revisión; se leyó y se dejó intacto. No hay un commit único que identifique una versión integrada de toda la solución.
+Cada uno de los seis repositorios de la solución tiene un tag anotado `final-delivery-2026` que, al 4 de diciembre de 2026, apunta al mismo commit que su rama `main`. Los SHA por repositorio y la fecha de creación del tag están en [el manifiesto de la línea base](../10-devops/final-delivery-2026-baseline.md). Es un conjunto coordinado de commits independientes, no un SHA único compartido. No se encontraron GitHub Releases publicados. Las ramas `develop`, `qa` y las ramas de trabajo pueden contener cambios distintos; el tag no acredita el estado de PRs abiertos ni de despliegues actuales.
 
 ## 3. Funcionalidades y procesos técnicos identificados
 
@@ -36,14 +39,14 @@ Las ramas y commits observados durante la revisión fueron: API `chore/productio
 - **Dispositivo:** el proceso admite Windows, Linux y Raspberry Pi OS según su README, requiere Python 3.11+ y cámara; el sonido local requiere parlante. El código conserva eventos pendientes en SQLite y continúa el procesamiento local durante una caída de red. La sincronización se reintenta al restablecerse la conectividad.
 - **Video:** API, portal, app y dispositivo incluyen LiveKit/relay. LiveKit no se inicia en el Compose normal; se requiere habilitarlo y anunciar una dirección accesible desde cada cliente. Expo Go no incorpora el módulo nativo LiveKit. El APK de Android se configura como distribución interna EAS.
 - **Web y móvil:** el portal tiene comandos de desarrollo, lint y build. La app móvil tiene lint y perfiles EAS para builds internos; su perfil `production` no declara variables de entorno en `eas.json`.
-- **CI:** el workflow del API configura Java 21, compila, ejecuta Maven tests, Checkstyle y un Docker build. No se encontró un pipeline equivalente de raíz que publique y coordine todos los repositorios.
+- **CI y producción:** API publica una imagen GHCR por SHA al actualizar `main` o `develop`; su workflow de producción se dispara tras una publicación exitosa de `main`, realiza backup validado, migración Liquibase, despliegue y comprobación de salud. DB valida migraciones en `main`/`qa`/`develop` y ejecuta migraciones de producción tras la validación de `main`. Device, Portal y App tienen CI, pero no workflow de publicación/despliegue en el tag consultado. No hay workflow raíz que promueva automáticamente todos los repositorios entre ambientes. El detalle y las excepciones están en [la estrategia CI/CD](../10-devops/ci-cd-strategy.md).
 
 ## 4. Discrepancias y límites relevantes
 
-1. `docs/14-training-and-adoption/technical-onboarding.md` todavía llama al backend un esqueleto y describe repositorios/carpetas que ya no corresponden al mapa actual. El código y los repos separados son la evidencia prioritaria.
-2. `docs/10-devops/local-setup.md` indica `/health` y un perfil Maven `develop`. El API actual configura Actuator bajo `/actuator` y contiene `application-dev.yml`; la comprobación y el perfil descritos por ese onboarding están desfasados.
+1. El onboarding y los manuales operativos se corrigieron para dejar de describir al API como un esqueleto y reflejar los repositorios reales, el perfil `dev` y `/actuator/health`.
+2. El baseline `final-delivery-2026` de DB es anterior a la solución de red compartida. La configuración actual de `develop` en API y DB incluye la red `somnguard-backend` y el alias `somnguard-postgres` (API PR #65 y DB PR #40); por eso el setup local actualizado requiere usar ambas ramas `develop`, no enlazar contenedores manualmente. En cambio, los workflows productivos versionados en `main` aún muestran nombres distintos (`somnguard-network` para ejecutar Liquibase DB y `somnguard-backend` para validar el API); se registró como pendiente confirmar/alinear la red productiva.
 3. El perfil API `dev` configura `spring.jpa.hibernate.ddl-auto: update`, aunque la guía DevOps asigna los cambios de esquema a Liquibase en `somnguard-db`. No se debe usar el perfil de desarrollo contra datos compartidos hasta resolver esa responsabilidad.
-4. `docs/10-devops/environments.md` declara que el despliegue por ambiente sigue siendo objetivo. La presencia de perfiles `qa`/`prod`, ramas o configuración no demuestra que exista un despliegue productivo operativo.
+4. `docs/10-devops/environments.md` decía que el despliegue por ambiente seguía siendo objetivo. Los workflows del tag ya muestran despliegue de producción para API y DB, pero no demuestran un despliegue automatizado de QA ni de Portal/App/Device. Tampoco acreditan que los secretos, protecciones, hosts o servicios estén habilitados actualmente.
 5. `docs/13-operations/backup-and-recovery.md` deja RTO/RPO, PITR, destino de respaldos y prueba de restauración como puntos abiertos. Los comandos ahí documentados no se ejecutaron en esta revisión; el manual no los presenta como un restore probado.
 6. `docs/13-operations/observability.md` describe parte del stack de métricas/trazas como pendiente de despliegue. El healthcheck documentado en esa guía tampoco debe confundirse con las rutas Actuator del API.
 7. En `somnguard-device/scripts/`, `provision.sh`, `install_service.sh`, `update.sh` y `factory_reset.sh` existen pero tienen cero bytes. No se describen los objetivos del `Makefile` que dependen de ellos como procesos automatizados listos para producción.
@@ -55,8 +58,8 @@ Las ramas y commits observados durante la revisión fueron: API `chore/productio
 
 | Recomendación de la guía | Aplica | Contenido adaptado a SomnGuard | Evidencia principal | Pendiente o límite |
 |---|---|---|---|---|
-| Alcance, público y convenciones | Sí | Operación, desarrollo e integración de los seis repositorios; comandos etiquetados por directorio y ambiente | `docs/13-operations/`, READMEs por repo | Confirmar lector responsable y política de publicación |
-| Arquitectura y mapa de repositorios | Sí | API, DB/Liquibase, edge, portal, app y documentación; ausencia de orquestador común | Carpetas reales; `docker-compose.yml` API/DB; README de cada repo | Aprobar topología desplegada de cada ambiente |
+| Alcance, público y convenciones | Sí | Operación, desarrollo e integración de los seis repositorios de la solución; los dos repositorios auxiliares quedan identificados como no-runtime | `docs/13-operations/`, READMEs de los ocho repositorios | Confirmar lector responsable y política de publicación |
+| Arquitectura y mapa de repositorios | Sí | API, DB/Liquibase, edge, portal, app y documentación; sitio público de muestra separado; sin orquestador común | Carpetas reales; `docker-compose.yml` API/DB; READMEs y workflows por repo | Aprobar topología desplegada de cada ambiente |
 | Requisitos y versiones | Sí | Java/Maven, Docker/Compose, Node, Python y hardware; dependencias distintas por componente | `pom.xml`, `package.json`, `pyproject.toml`, Compose y READMEs | Versiones mínimas de Node, Compose, Android/iOS y hardware validado |
 | Instalación y arranque | Sí, parcial | Postgres → migraciones → API; portal, APK y edge se levantan por separado | `10-devops/local-setup.md`, Compose, scripts y READMEs | Ejecutar el flujo completo en una máquina de QA; crear guía de despliegue integrada |
 | Configuración | Sí | `.env.example`, perfiles API, URL cliente, PostgreSQL, S3, correo, FCM, LiveKit y dispositivo | `.env.example` por repo; `application*.yml`; `eas.json` | Secret Manager, valores reales, configuración productiva de TLS/red |
@@ -89,7 +92,7 @@ Las ramas y commits observados durante la revisión fueron: API `chore/productio
 ## 7. Pendientes de validación antes de usarlo como runbook de producción
 
 1. Probar el arranque conjunto en una máquina QA y registrar versiones, nombres reales de servicios, URLs y resultados de salud.
-2. Definir configuración de ambiente y despliegue integrado: proxy/TLS, DNS, puertos, secretos, URL pública y pipeline de publicación.
+2. Completar y validar el despliegue de QA para los componentes que aún no tienen workflow; documentar proxy/TLS, DNS, puertos, URL pública y pipeline de publicación por componente.
 3. Acordar el perfil API para desarrollo: Liquibase frente a `ddl-auto:update`; confirmar que ningún proceso modifique un esquema compartido inadvertidamente.
 4. Aprobar la configuración S3 productiva y el tratamiento/cifrado de evidencia.
 5. Ejecutar backup y restauración en un entorno efímero; definir frecuencia, destino, cifrado, RTO/RPO y recuperación de evidencia junto con PostgreSQL.
