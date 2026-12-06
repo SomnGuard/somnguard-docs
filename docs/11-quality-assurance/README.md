@@ -11,7 +11,7 @@
 ## Pruebas y calidad
 
 **Estado:** En progreso
-**Fecha:** 2026-08-19
+**Fecha:** 2026-12-06 (actualización posterior al corte)
 
 </div>
 
@@ -27,5 +27,6 @@ Planes de prueba, casos de prueba y métricas de calidad.
 | [code-review.md](./code-review.md) | Flujo y checklist de revisión de código | En progreso |
 | [QA-Punto-10.md](./QA-Punto-10.md) | Informe de QA de la alineación de infraestructura y ADR | Condicional |
 | [s11-documentation-reconciliation-2026-12-01.md](./s11-documentation-reconciliation-2026-12-01.md) | Reconciliación documental con la versión construida | En progreso |
+| [S3-api-db-s3mock-integration-2026-12-06.md](./S3-api-db-s3mock-integration-2026-12-06.md) | Verificación local de API, PostgreSQL y S3Mock con datos sintéticos | Posterior al corte |
 | [_template-qa-report.md](./_template-qa-report.md) | Plantilla de reporte de QA por sprint/release | Plantilla |
 | [_template-test-evidence.md](./_template-test-evidence.md) | Plantilla de evidencia de pruebas por HU | Plantilla |

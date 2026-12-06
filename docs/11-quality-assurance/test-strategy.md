@@ -97,10 +97,12 @@ Estos resultados pertenecen a los PR preparados para `develop`; son una instant�
 | API | 70,06 % (3.671/5.240) | 197 | [CI y PR #69](https://github.com/SomnGuard/somnguard-api/actions/runs/46330063964/job/141557584663) |
 | Device | 70,27 % (3.240/4.611) | 273 | [CI y PR #32](https://github.com/SomnGuard/somnguard-device/actions/runs/46332974579/job/141566809451) |
 | Portal | 72,01 % (2.661/3.695) | 139 | [CI y PR #18](https://github.com/SomnGuard/somnguard-portal/actions/runs/46332561968/job/141565499591) |
-| DB | No comparable percentage in this run | Apply/rollback/reapply de Liquibase | Verificar si el criterio de cobertura de líneas aplica a este repositorio. |
-| App móvil | No medido en este corte | El repositorio define `jest --ci`; no se ejecutó durante este cotejo documental. | Requiere corrida y reporte propios. |
+| DB | Sin porcentaje de cobertura de código comparable | Apply/rollback/reapply de Liquibase y 38 comprobaciones de contrato de esquema; no equivalen a cobertura de líneas. | Confirmar con el instructor si el umbral de líneas aplica a este repositorio. |
+| App móvil | 81,84 % líneas; 79,06 % sentencias; 71,19 % ramas; 71,89 % funciones | 216 pruebas / 26 suites | [PR #36](https://github.com/SomnGuard/somnguard-app/pull/36), CI verde en la rama medida. El resultado no demuestra integración en `develop`. |
 
 El Acta y el plan exigen que el umbral y los CI se evalúen según el flujo de integración aprobado. En el flujo acordado para estos PR, la base es `develop`; el estado de `main` debe comprobarse cuando los cambios se promuevan por el proceso de ambientes.
+
+La fila de App corresponde a la medición más reciente disponible al 5/12/2026 y reemplaza la nota de “no medido” del corte anterior. Los reportes de cobertura son por repositorio y por rama; no se suman en una cifra global. La medición de DB permanece pendiente: las pruebas de migración y los contratos de esquema verifican comportamiento de la base, pero no producen por sí solos cobertura de líneas.
 
 ### Declaración de uso de IA para esta actualización
 
